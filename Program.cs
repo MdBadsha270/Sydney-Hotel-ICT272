@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SydneyHotel
 {
@@ -16,34 +13,44 @@ namespace SydneyHotel
             public double totalPrice { get; set; }
         }
 
-        // Calculation of room services
-        // Pujan Budathoki
         static double Price(int night, string isRoomService)
         {
             double price = 0;
 
-            if ((night > 0) && (night <= 3))
+            if (night > 0 && night <= 3)
+            {
                 price = 100 * night;
-            else if ((night > 3) && (night <= 10))
+            }
+            else if (night > 3 && night <= 10)
+            {
                 price = 80.5 * night;
-            else if ((night > 10) && (night <= 20))
+            }
+            else if (night > 10 && night <= 20)
+            {
                 price = 75.3 * night;
+            }
 
-            // Room service should be checked to lower yes
             if (isRoomService.ToLower() == "yes")
-                return price + price * 0.1;
+            {
+                return price + (price * 0.1);
+            }
             else
+            {
                 return price;
+            }
         }
 
         static void Main(string[] args)
         {
             Console.WriteLine(".................Welcome to Sydney Hotel...............");
 
+            // TASK 4 - CHANGE 1: Display current date and time
+            Console.WriteLine($"Date and Time: {DateTime.Now}");
+
             Console.Write("\nEnter no. of Customer: ");
             int n = Convert.ToInt32(Console.ReadLine());
 
-            Console.WriteLine("\n--------------------------------------------------------------------\n");
+            Console.WriteLine("\n------------------------------------------------------------\n");
 
             ReservationDetail[] rd = new ReservationDetail[n];
 
@@ -57,11 +64,11 @@ namespace SydneyHotel
                 Console.Write("Enter the number of nights: ");
                 rd[i].nights = Convert.ToInt32(Console.ReadLine());
 
-                if (!(rd[i].nights > 0) && (rd[i].nights <= 20))
+                if (rd[i].nights < 1 || rd[i].nights > 20)
                 {
-                    Console.Write("Number of nights in between 1 to 20: ");
+                    Console.WriteLine("Number of nights must be between 1 and 20.");
 
-                    Console.Write("Enter the number of nights: ");
+                    Console.Write("Enter the number of nights again: ");
                     rd[i].nights = Convert.ToInt32(Console.ReadLine());
                 }
 
@@ -74,38 +81,45 @@ namespace SydneyHotel
                     $"The total price from {rd[i].customerName} is ${rd[i].totalPrice}");
 
                 Console.WriteLine(
-                    "\n--------------------------------------------------------------------");
+                    "\n------------------------------------------------------------");
             }
 
-            var (minPrice, minindex) = rd
-                .Select(x => x.totalPrice)
-                .Select((m, i) => (m, i))
-                .Min();
+            var minResult = rd
+                .Select((x, index) => new
+                {
+                    Price = x.totalPrice,
+                    Index = index
+                })
+                .OrderBy(x => x.Price)
+                .First();
 
-            var (maxPrice, maxindex) = rd
-                .Select(x => x.totalPrice)
-                .Select((m, i) => (m, i))
-                .Max();
+            var maxResult = rd
+                .Select((x, index) => new
+                {
+                    Price = x.totalPrice,
+                    Index = index
+                })
+                .OrderByDescending(x => x.Price)
+                .First();
 
-            ReservationDetail maxrd = rd[maxindex];
-            ReservationDetail minrd = rd[minindex];
+            ReservationDetail minrd = rd[minResult.Index];
+            ReservationDetail maxrd = rd[maxResult.Index];
 
-            Console.WriteLine("\n\t\t\t\tSummary of reservation");
+            Console.WriteLine("\n\t\tSummary of Reservation");
+            Console.WriteLine("------------------------------------------------------------");
+
+            // TASK 4 - CHANGE 2: Display total number of customers
+            Console.WriteLine($"Total Customers: {n}");
+
+            Console.WriteLine("\nName\t\tNights\t\tRoom Service\tCharge");
 
             Console.WriteLine(
-                "--------------------------------------------------------------------\n");
+                $"{minrd.customerName}\t\t{minrd.nights}\t\t{minrd.roomService}\t\t${minrd.totalPrice}");
 
             Console.WriteLine(
-                "Name\t\tNumber of nights\t\tRoom service\t\tCharge");
+                $"{maxrd.customerName}\t\t{maxrd.nights}\t\t{maxrd.roomService}\t\t${maxrd.totalPrice}");
 
-            Console.WriteLine(
-                $"{minrd.customerName}\t\t\t{minrd.nights}\t\t\t{minrd.roomService}\t\t\t{minrd.totalPrice}");
-
-            Console.WriteLine(
-                $"{maxrd.customerName}\t\t{maxrd.nights}\t\t\t{maxrd.roomService}\t\t\t{maxrd.totalPrice}");
-
-            Console.WriteLine(
-                "\n--------------------------------------------------------------------\n");
+            Console.WriteLine("\n------------------------------------------------------------");
 
             Console.WriteLine(
                 $"The customer spending most is {maxrd.customerName} ${maxrd.totalPrice}");
@@ -113,8 +127,7 @@ namespace SydneyHotel
             Console.WriteLine(
                 $"The customer spending least is {minrd.customerName} ${minrd.totalPrice}");
 
-            Console.WriteLine("Press any key to continue....");
-
+            Console.WriteLine("\nPress any key to continue...");
             Console.ReadLine();
         }
     }
